@@ -1,5 +1,5 @@
 function ui() {
-  document.getElementById('t-stg').textContent = 'Stage ' + stg + '/20';
+  document.getElementById('t-stg').textContent = 'Stage ' + stg + '/72';
   document.getElementById('t-wv').textContent = wv === maxW ? 'BOSS!' : 'W ' + wv + '/' + maxW;
   document.getElementById('t-hp').textContent = 'HP ' + Math.ceil(pl.hp) + '/' + pl.mhp;
   document.getElementById('t-gd').textContent = gd;
@@ -45,9 +45,9 @@ function finish(win) {
   while (save.xp[hi] >= save.lv[hi] * 100) { save.xp[hi] -= save.lv[hi] * 100; save.lv[hi]++; }
   if (win) {
     if (window.SFX) SFX.win();
-    if (stg === maxS && maxS < 20) maxS++;
+    if (stg === maxS && maxS < 72) maxS++;
     eh.textContent = 'STAGE ' + stg + ' CLEARED!'; eh.style.color = '#fbbf24';
-    bn.classList.toggle('off', stg >= 20); bn.textContent = 'NEXT: STAGE ' + (stg + 1); bn.onclick = window.nx;
+    bn.classList.toggle('off', stg >= 72); bn.textContent = 'NEXT: STAGE ' + (stg + 1); bn.onclick = window.nx;
   } else {
     if (window.SFX) SFX.hurt();
     eh.textContent = 'DEFEATED'; eh.style.color = '#f87171';
@@ -74,7 +74,7 @@ function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000), t = now / 1000; last = now;
   if (mode === 'PLAY' && pl) {
     if (fon) { fev -= 16 * dt; if (fev <= 0) { fev = 0; fon = false; } }
-    ult[0] = Math.min(100, ult[0] + 6 * dt); ult[1] = Math.min(100, ult[1] + 4.5 * dt);
+    ult[0] = Math.min(100, ult[0] + 5.5 * dt); ult[1] = Math.min(100, ult[1] + 4 * dt);
     const mv = Math.hypot(joy.dx, joy.dy) > 0.1;
     pl.x = Math.max(22, Math.min(W - 22, pl.x + joy.dx * pl.spd * dt));
     pl.y = Math.max(58, Math.min(H - 95, pl.y + joy.dy * pl.spd * dt));
@@ -114,36 +114,35 @@ function tick(now) {
       const e = ens[j];
       if (e.hp <= 0) {
         if (window.SFX) SFX.kill();
-        gd += (e.t === 'BOSS' ? 200 : 15) * stg; xp += e.t === 'BOSS' ? 120 : 22;
-        ult[0] = Math.min(100, ult[0] + 10); ult[1] = Math.min(100, ult[1] + 8);
-        if (!fon) { fev = Math.min(100, fev + 18); if (fev >= 100) { fon = true; if (window.SFX) SFX.fever(); } }
+        gd += (e.t === 'BOSS' ? 220 : 18) * stg; xp += e.t === 'BOSS' ? 120 : 20;
+        ult[0] = Math.min(100, ult[0] + 9); ult[1] = Math.min(100, ult[1] + 7);
+        if (!fon) { fev = Math.min(100, fev + 16); if (fev >= 100) { fon = true; if (window.SFX) SFX.fever(); } }
         ens.splice(j, 1);
-        if (xp >= nxp) { xp -= nxp; nxp = Math.round(nxp * 1.42); skillUp(); }
+        if (xp >= nxp) { xp -= nxp; nxp = Math.round(nxp * 1.45); skillUp(); }
       }
     }
+    const pSpd = Math.min(380, 245 + stg * 2);
     ens.forEach(e => {
       const a = Math.atan2(pl.y - e.y, pl.x - e.x);
       e.x += Math.cos(a) * e.spd * dt; e.y += Math.sin(a) * e.spd * dt;
-      if (Math.hypot(pl.x - e.x, pl.y - e.y) < pl.r + e.r) { pl.hp -= 24 * dt; if (pl.hp <= 0) finish(false); }
+      if (Math.hypot(pl.x - e.x, pl.y - e.y) < pl.r + e.r) { pl.hp -= (32 + stg * 1.5) * dt; if (pl.hp <= 0) finish(false); }
       if (e.t === 'MAG' || e.t === 'BOSS') {
         e.cd -= dt;
         if (e.cd <= 0) {
-          const cnt = e.t === 'BOSS' ? 3 : 1;
-          for (let k = 0; k < cnt; k++) { const ag = a + (k - (cnt - 1) / 2) * 0.25; ebls.push({ x: e.x, y: e.y, vx: Math.cos(ag) * 210, vy: Math.sin(ag) * 210 }); }
-          e.cd = e.t === 'BOSS' ? 1.5 : 2.2;
+          const cnt = e.t === 'BOSS' ? Math.min(9, 4 + Math.floor(stg / 10)) : (stg >= 20 ? 2 : 1);
+          for (let k = 0; k < cnt; k++) { const ag = a + (k - (cnt - 1) / 2) * 0.22; ebls.push({ x: e.x, y: e.y, vx: Math.cos(ag) * pSpd, vy: Math.sin(ag) * pSpd }); }
+          e.cd = e.t === 'BOSS' ? Math.max(0.75, 1.35 - stg * 0.01) : Math.max(1.1, 1.9 - stg * 0.01);
         }
       }
     });
     for (let i = ebls.length - 1; i >= 0; i--) {
       const eb = ebls[i]; eb.x += eb.vx * dt; eb.y += eb.vy * dt;
       if (eb.x < 0 || eb.x > W || eb.y < 0 || eb.y > H) { ebls.splice(i, 1); continue; }
-      if (Math.hypot(eb.x - pl.x, eb.y - pl.y) < pl.r + 6) { pl.hp -= 14; ebls.splice(i, 1); if (window.SFX) SFX.hurt(); if (pl.hp <= 0) finish(false); }
+      if (Math.hypot(eb.x - pl.x, eb.y - pl.y) < pl.r + 6) { pl.hp -= Math.round(18 + stg * 1.2); ebls.splice(i, 1); if (window.SFX) SFX.hurt(); if (pl.hp <= 0) finish(false); }
     }
     ui();
     if (ens.length === 0 && mode === 'PLAY') { if (wv < maxW) { wv++; waveSpawn(wv); ui(); } else finish(true); }
   }
-  const zi = Math.min(4, Math.floor((stg - 1) / 4));
-  ctx.fillStyle = fon ? '#2a1215' : BG[zi]; ctx.fillRect(0, 0, W, H);
   drawFortress(t);
   if (pl) {
     ens.forEach(e => drawEnemy(e, t));
