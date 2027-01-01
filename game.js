@@ -38,7 +38,9 @@ function skillUp() {
 }
 
 function finish(win) {
-  mode = 'END'; document.getElementById('ults').classList.add('off');
+  mode = 'END';
+  const ults = document.getElementById('ults'); if (ults) ults.classList.add('off');
+  const vEnd = document.getElementById('v-end');
   const eh = document.getElementById('end-h'), bn = document.getElementById('btn-nx');
   const earnedXp = Math.round(gd * 0.6) + (win ? 50 * stg : 15);
   save.gold += gd; save.xp[hi] += earnedXp;
@@ -53,10 +55,22 @@ function finish(win) {
     eh.textContent = 'DEFEATED'; eh.style.color = '#f87171';
     bn.classList.remove('off'); bn.textContent = 'RETRY STAGE ' + stg; bn.onclick = window.play;
   }
+  const btns = vEnd.querySelectorAll('button');
+  if (btns[1]) {
+    btns[1].textContent = 'MAIN MENU';
+    btns[1].onclick = function() {
+      vEnd.classList.add('off');
+      document.getElementById('v-menu').classList.remove('off');
+      buildLevels();
+      mode = 'MENU';
+    };
+  }
   persist();
-  document.getElementById('end-p').textContent = '+' + gd + ' Gold • +' + earnedXp + ' Hero EXP (Lv.' + save.lv[hi] + ')';
-  document.getElementById('v-end').classList.remove('off');
+  const ep = document.getElementById('end-p');
+  if (ep) ep.textContent = '+' + gd + ' Gold • +' + earnedXp + ' Hero EXP (Lv.' + save.lv[hi] + ')';
+  vEnd.classList.remove('off');
 }
+
 
 function jStart(x, y) { if (mode === 'PLAY') joy = { on: true, sx: x, sy: y, dx: 0, dy: 0 }; }
 function jMove(x, y) { if (!joy.on) return; const vx = x - joy.sx, vy = y - joy.sy, d = Math.hypot(vx, vy); if (d > 5) { const m = 42, cl = Math.min(d, m); joy.dx = (vx / d) * (cl / m); joy.dy = (vy / d) * (cl / m); } else { joy.dx = 0; joy.dy = 0; } }
