@@ -43,6 +43,7 @@ function drawPet(pt,t){
 }
 
 function drawEnemy(e,t){
+function drawEnemy(e,t){
   const b=Math.sin(t*8+e.x)*2;ctx.save();ctx.translate(e.x,e.y);
   ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(0,e.r*.85,e.r*.9,e.r*.35,0,0,6.28);ctx.fill();
   if(e.t==='BOSS'){
@@ -57,6 +58,21 @@ function drawEnemy(e,t){
     ctx.fillStyle='#78350f';ctx.beginPath();ctx.roundRect(-17,-15+b,34,30,6);ctx.fill();
     ctx.fillStyle='#64748b';ctx.fillRect(-15,-13+b,30,12);
     ctx.fillStyle='#ef4444';ctx.fillRect(-9,-7+b,6,4);ctx.fillRect(3,-7+b,6,4);
+  }else if(e.t==='ASSN'){
+    ctx.fillStyle='#1e293b';ctx.beginPath();ctx.moveTo(0,-15+b);ctx.lineTo(14,10);ctx.lineTo(0,5);ctx.lineTo(-14,10);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ef4444';ctx.fillRect(-5,-4+b,4,2);ctx.fillRect(1,-4+b,4,2);
+  }else if(e.t==='BOMB'){
+    const pulse=Math.sin(t*20)>0?'#ef4444':'#f97316';
+    ctx.fillStyle=pulse;ctx.beginPath();ctx.arc(0,b,13,0,6.28);ctx.fill();
+    ctx.fillStyle='#fde047';ctx.fillRect(-2,-17+b,4,5);
+  }else if(e.t==='SNIP'){
+    if(e.aim>0){ctx.strokeStyle='rgba(239,68,68,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(e.ang)*450,Math.sin(e.ang)*450);ctx.stroke();}
+    ctx.fillStyle='#0284c7';ctx.beginPath();ctx.arc(0,b,14,0,6.28);ctx.fill();
+    ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.fillRect(-5,-3+b,10,3);
+  }else if(e.t==='NECR'){
+    ctx.fillStyle='#065f46';ctx.beginPath();ctx.moveTo(-15,14);ctx.lineTo(0,-20+b);ctx.lineTo(15,14);ctx.fill();
+    ctx.fillStyle='#34d399';ctx.beginPath();ctx.arc(0,-10+b,5,0,6.28);ctx.fill();
   }else{
     ctx.fillStyle='#16a34a';ctx.beginPath();ctx.arc(0,b,13,0,6.28);ctx.fill();
     ctx.fillStyle='#4ade80';ctx.beginPath();ctx.moveTo(-12,-3+b);ctx.lineTo(-20,-10+b);ctx.lineTo(-10,-9+b);ctx.fill();
