@@ -1,31 +1,32 @@
 let ac = null, bgmInt = null, step = 0;
 
-function unlockAudio() {
-  if (!ac) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) ac = new AC();
-  }
-  if (ac && ac.state === 'suspended') {
-    ac.resume();
-  }
-  if (!bgmInt) {
-    const bass = [110, 110, 130.8, 146.8, 110, 110, 164.8, 146.8];
-    bgmInt = setInterval(() => {
-      if (typeof mode !== 'undefined' && mode === 'PLAY') {
-        const f = bass[step % bass.length] * (typeof fon !== 'undefined' && fon ? 1.25 : 1);
-        tone(f, 'triangle', 0.18, 0.06);
-        if (step % 2 === 0) tone(f * 2, 'sine', 0.1, 0.035);
-        step++;
-      }
-    }, 210);
-  }
+function bootAudio() {
+  try {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ac = new AC();
+    }
+    if (ac && ac.state === 'suspended') ac.resume();
+    if (!bgmInt && ac) {
+      tone(660, 'square', 0.1, 0.15);
+      const melody = [220, 261.6, 329.6, 293.7, 220, 261.6, 392, 329.6];
+      bgmInt = setInterval(() => {
+        if (typeof mode !== 'undefined' && mode === 'PLAY') {
+          const mult = (typeof fon !== 'undefined' && fon) ? 1.25 : 1;
+          tone(melody[step % melody.length] * mult, 'square', 0.14, 0.08);
+          step++;
+        }
+      }, 220);
+    }
+  } catch (e) {}
 }
 
-window.addEventListener('touchstart', unlockAudio, { passive: true });
-window.addEventListener('click', unlockAudio);
+document.addEventListener('touchstart', bootAudio, true);
+document.addEventListener('click', bootAudio, true);
 
-function tone(freq, type, dur, vol = 0.12, slide = 0) {
-  if (!ac || ac.state !== 'running') return;
+function tone(freq, type, dur, vol = 0.18, slide = 0) {
+  if (!ac) return;
+  if (ac.state === 'suspended') ac.resume();
   try {
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = type;
@@ -39,11 +40,11 @@ function tone(freq, type, dur, vol = 0.12, slide = 0) {
 }
 
 window.SFX = {
-  shoot: () => tone(520, 'triangle', 0.09, 0.09, 180),
-  hit: () => tone(190, 'sawtooth', 0.08, 0.1, 70),
-  kill: () => { tone(260, 'square', 0.12, 0.11, 90); tone(130, 'sawtooth', 0.16, 0.12, 45); },
-  fever: () => { [330, 440, 554, 659].forEach((f, i) => setTimeout(() => tone(f, 'sawtooth', 0.15, 0.12), i * 55)); },
-  lvl: () => { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 'triangle', 0.18, 0.14), i * 70)); },
-  hurt: () => tone(110, 'sawtooth', 0.18, 0.15, 45),
-  win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 'triangle', 0.25, 0.15), i * 110)); }
+  shoot: () => tone(780, 'square', 0.07, 0.12, 260),
+  hit: () => tone(320, 'sawtooth', 0.07, 0.14, 120),
+  kill: () => tone(440, 'square', 0.14, 0.18, 110),
+  fever: () => [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 'square', 0.14, 0.18), i * 50)),
+  lvl: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 'square', 0.16, 0.2), i * 65)),
+  hurt: () => tone(180, 'sawtooth', 0.2, 0.22, 70),
+  win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 'square', 0.22, 0.22), i * 100))
 };
