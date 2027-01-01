@@ -4,26 +4,56 @@ function fit() { const r = cv.parentElement.getBoundingClientRect(); if (r.width
 window.addEventListener('resize', fit); fit();
 
 const HS = [
-  { col: '#38bdf8', pc: '#fde047', hp: 115, spd: 235, dmg: 26, rt: 0.38, sp: 0 },
-  { col: '#c084fc', pc: '#e879f9', hp: 100, spd: 210, dmg: 38, rt: 0.55, sp: 45 },
-  { col: '#fbbf24', pc: '#fef08a', hp: 170, spd: 200, dmg: 32, rt: 0.46, sp: 22 }
+  { n: 'Archer', col: '#38bdf8', pc: '#fde047', hp: 115, spd: 235, dmg: 26, rt: 0.38, sp: 0 },
+  { n: 'Mage', col: '#c084fc', pc: '#e879f9', hp: 100, spd: 210, dmg: 38, rt: 0.55, sp: 45 },
+  { n: 'Breaker', col: '#fbbf24', pc: '#fef08a', hp: 170, spd: 200, dmg: 32, rt: 0.46, sp: 22 }
 ];
-const ZN = ['Shattered Bastion', 'Blood Woods', 'Frost Ruins', 'Infernal Forge', 'Abyssal Throne'];
-const BG = ['#1e293b', '#14261c', '#17253b', '#291714', '#1f122b'];
+const ZN = ['Celestial Sky Islands', 'Bioluminescent Jungle', 'Sunken Atlantis', 'Golden Pharaoh Sands', 'Cosmic Void Rift'];
+const BG = ['#1e3a5f', '#0d2b26', '#0c2d48', '#3d2814', '#1b0f2e'];
 const SKS = [
   { n: 'Multishot', d: '+1 Extra Shot', fn: p => p.m++ },
   { n: 'Fever Speed', d: '+28% Attack Speed', fn: p => p.rt *= 0.72 },
   { n: 'Brutal Force', d: '+35% Damage', fn: p => p.dmg = Math.round(p.dmg * 1.35) },
   { n: 'Hellfire AoE', d: '+32 Blast Radius', fn: p => p.sp += 32 },
-  { n: 'Blood Leech', d: 'Heal 50% & +30 Max HP', fn: p => { p.mhp += 30; p.hp = Math.min(p.mhp, p.hp + p.mhp * 0.5); } }
+  { n: 'Beast Fury', d: '+50% Dragon & Tiger Speed', fn: () => { if (pet) pet.rt *= 0.65; } }
 ];
 
-let hi = 0, stg = 1, maxS = 1, mode = 'MENU';
-try { maxS = parseInt(localStorage.getItem('rb20') || '1', 10) || 1; } catch (e) {}
-let wv = 1, maxW = 5, gd = 0, xp = 0, nxp = 45, fev = 0, fon = false;
-let pl = null, ens = [], bls = [], ebls = [], joy = { on: false, sx: 0, sy: 0, dx: 0, dy: 0 };
+let hi = 0, pi = 0, stg = 1, maxS = 1, mode = 'MENU';
+let save = { gold: 0, lv:, xp: [0, 0, 0] };
+try {
+  maxS = parseInt(localStorage.getItem('rb20') || '1', 10) || 1;
+  const s = JSON.parse(localStorage.getItem('rb_save'));
+  if (s && s.lv) save = s;
+} catch (e) {}
+
+function persist() { try { localStorage.setItem('rb_save', JSON.stringify(save)); localStorage.setItem('rb20', String(maxS)); } catch (e) {} }
+
+let wv = 1, maxW = 5, gd = 0, xp = 0, nxp = 45, fev = 0, fon = false, ult =, fx = [];
+let pl = null, pet = null, ens = [], bls = [], ebls = [], joy = { on: false, sx: 0, sy: 0, dx: 0, dy: 0 };
+
+function heroMult(idx) { return 1 + (save.lv[idx] - 1) * 0.15; }
+function rankName(lv) { return lv >= 15 ? 'Mythic' : (lv >= 10 ? 'Legend' : (lv >= 5 ? 'Elite' : 'Novice')); }
+
+function updateHeroCard() {
+  document.getElementById('m-gold').textContent = 'Bank Gold: ' + save.gold;
+  [0, 1, 2].forEach(k => document.getElementById('hl' + k).textContent = 'Lv.' + save.lv[k]);
+  const lv = save.lv[hi], curXp = save.xp[hi], reqXp = lv * 100, mult = heroMult(hi), base = HS[hi];
+  document.getElementById('h-title').textContent = base.n + ' Lv.' + lv + ' (' + rankName(lv) + ')';
+  document.getElementById('h-xptxt').textContent = 'EXP: ' + curXp + '/' + reqXp;
+  document.getElementById('h-xpbar').style.width = Math.min(100, (curXp / reqXp) * 100) + '%';
+  document.getElementById('h-stats').textContent = 'HP: ' + Math.round(base.hp * mult) + ' | ATK: ' + Math.round(base.dmg * mult);
+  const cost = lv * 100, btn = document.getElementById('btn-upg');
+  btn.textContent = 'TRAIN & UPGRADE (' + cost + ' Gold)';
+  btn.style.opacity = save.gold >= cost ? '1' : '0.5';
+}
+
+window.upgradeHero = () => {
+  const cost = save.lv[hi] * 100;
+  if (save.gold >= cost) { save.gold -= cost; save.lv[hi]++; if (window.SFX) SFX.lvl(); persist(); updateHeroCard(); }
+};
 
 function buildLevels() {
+  updateHeroCard();
   const box = document.getElementById('g-lvl'); box.innerHTML = '';
   for (let i = 1; i <= 20; i++) {
     const b = document.createElement('button'), ok = i <= maxS;
@@ -33,12 +63,13 @@ function buildLevels() {
     box.appendChild(b);
   }
   const zi = Math.min(4, Math.floor((stg - 1) / 4));
-  document.getElementById('lbl-z').textContent = 'Stage ' + stg + '/20 - ' + ZN[zi];
+  document.getElementById('lbl-z').textContent = 'Stage ' + stg + '/20 • ' + ZN[zi];
   document.getElementById('btn-go').textContent = 'ENTER STAGE ' + stg;
 }
 
-window.pickH = i => { hi = i; for (let k = 0; k < 3; k++) document.getElementById('h' + k).classList.toggle('sel', k === i); };
-window.home = () => { document.getElementById('v-menu').classList.remove('off'); document.getElementById('v-sk').classList.add('off'); document.getElementById('v-end').classList.add('off'); buildLevels(); mode = 'MENU'; };
+window.pickH = i => { hi = i; [0, 1, 2].forEach(k => document.getElementById('h' + k).classList.toggle('sel', k === i)); updateHeroCard(); };
+window.pickP = i => { pi = i; [0, 1].forEach(k => document.getElementById('p' + k).classList.toggle('sel', k === i)); };
+window.home = () => { document.getElementById('v-menu').classList.remove('off'); document.getElementById('v-sk').classList.add('off'); document.getElementById('v-end').classList.add('off'); document.getElementById('ults').classList.add('off'); buildLevels(); mode = 'MENU'; };
 window.nx = () => { if (stg < 20) stg++; window.play(); };
 
 window.play = () => {
@@ -46,9 +77,11 @@ window.play = () => {
   document.getElementById('v-menu').classList.add('off');
   document.getElementById('v-sk').classList.add('off');
   document.getElementById('v-end').classList.add('off');
-  const h = HS[hi], sb = 1 + (stg - 1) * 0.08;
-  wv = 1; maxW = 4 + Math.floor((stg - 1) / 5); gd = 0; xp = 0; nxp = 45; fev = 0; fon = false;
-  pl = { x: W / 2, y: H * 0.74, r: 16, col: h.col, pc: h.pc, hp: Math.round(h.hp * sb), mhp: Math.round(h.hp * sb), spd: h.spd, dmg: Math.round(h.dmg * sb), rt: h.rt, sp: h.sp, cd: 0, m: 1 };
+  document.getElementById('ults').classList.remove('off');
+  const h = HS[hi], mult = heroMult(hi);
+  wv = 1; maxW = 4 + Math.floor((stg - 1) / 5); gd = 0; xp = 0; nxp = 45; fev = 0; fon = false; ult =; fx = [];
+  pl = { x: W / 2, y: H * 0.72, r: 16, col: h.col, pc: h.pc, hp: Math.round(h.hp * mult), mhp: Math.round(h.hp * mult), spd: h.spd, dmg: Math.round(h.dmg * mult), rt: h.rt, sp: h.sp, cd: 0, m: 1 };
+  pet = { x: W / 2 - 28, y: H * 0.72, t: pi, cd: 0, rt: pi === 0 ? 0.95 : 0.75, dmg: Math.round(h.dmg * mult * 0.65) };
   ens = []; bls = []; ebls = []; joy = { on: false, sx: 0, sy: 0, dx: 0, dy: 0 };
   waveSpawn(1); mode = 'PLAY'; ui();
 };
