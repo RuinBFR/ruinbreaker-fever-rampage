@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ruinbreaker: Fever Rampage</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+body{background:#090d16;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
+#app{position:relative;width:100%;max-width:440px;height:100vh;max-height:840px;background:#1e293b;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.ui{position:absolute;inset:0;background:rgba(15,23,42,.95);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center;z-index:10}
+.off{display:none!important}
+h1{font-size:24px;color:#f59e0b;margin-bottom:6px}
+.row{display:flex;gap:8px;width:100%;margin:10px 0}
+.card{flex:1;background:#1e293b;border:2px solid #334155;border-radius:10px;padding:8px}
+.card.sel{border-color:#ef4444;background:#2b1418}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;margin:8px 0 14px}
+.lvl{background:#1e293b;border:1px solid #475569;color:#fff;border-radius:6px;padding:7px 0;font-weight:bold;font-size:12px}
+.lvl.cur{background:#ef4444;border-color:#fde047}
+.lvl.lk{opacity:.35}
+.btn{background:#ef4444;color:#fff;border:none;padding:14px;font-size:16px;font-weight:bold;border-radius:10px;width:100%;max-width:260px;margin-top:6px}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-size:12px;font-weight:bold;z-index:5}
+.tag{background:rgba(0,0,0,.7);padding:5px 9px;border-radius:14px;border:1px solid #ef4444}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <div class="tag" id="t-stg">Stage 1</div>
+    <div class="tag" id="t-wv">Wave 1/5</div>
+    <div class="tag" id="t-hp" style="color:#4ade80">HP 115</div>
+    <div class="tag" id="t-gd" style="color:#fbbf24">0</div>
+  </div>
+  <div id="v-menu" class="ui">
+    <h1>RUINBREAKER:<br>FEVER RAMPAGE</h1>
+    <div class="row">
+      <div class="card sel" id="h0" onclick="pickH(0)">🏹<br><b>Archer</b></div>
+      <div class="card" id="h1" onclick="pickH(1)">🔥<br><b>Mage</b></div>
+      <div class="card" id="h2" onclick="pickH(2)">⚔️<br><b>Breaker</b></div>
+    </div>
+    <div id="lbl-z" style="font-size:12px;font-weight:bold">Stage 1/20</div>
+    <div class="grid" id="g-lvl"></div>
+    <button class="btn" id="btn-go" onclick="play()">ENTER STAGE 1</button>
+  </div>
+  <div id="v-end" class="ui off">
+    <h1 id="end-h">VICTORY!</h1>
+    <button class="btn" id="btn-nx" onclick="nx()">NEXT STAGE</button>
+    <button class="btn" style="background:#334155" onclick="home()">MENU</button>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
