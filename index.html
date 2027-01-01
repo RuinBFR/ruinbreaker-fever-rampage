@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#090d16">
+<title>Ruinbreaker: Fever Rampage</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+  #game-wrap { position: relative; width: 100%; max-width: 440px; height: 100vh; max-height: 840px; background: #1e293b; overflow: hidden; box-shadow: 0 0 50px rgba(0,0,0,0.9); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .screen { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 18px; text-align: center; z-index: 20; overflow-y: auto; }
+  .hidden { display: none !important; }
+  h1 { font-size: 25px; color: #f59e0b; text-shadow: 0 0 18px rgba(239, 68, 68, 0.75); margin-bottom: 4px; letter-spacing: 1px; text-transform: uppercase; }
+  .subtitle { color: #94a3b8; font-size: 12px; margin-bottom: 14px; }
+  .hero-grid { display: flex; gap: 8px; width: 100%; margin-bottom: 14px; }
+  .hero-card { flex: 1; background: #1e293b; border: 2px solid #334155; border-radius: 12px; padding: 8px 4px; cursor: pointer; transition: 0.15s; }
+  .hero-card.active { border-color: #ef4444; background: #2b1418; box-shadow: 0 0 12px rgba(239, 68, 68, 0.4); }
+  .hero-icon { font-size: 24px; margin-bottom: 2px; }
+  .hero-name { font-weight: bold; font-size: 12px; color: #f8fafc; }
+  .hero-role { font-size: 10px; color: #f87171; margin-top: 2px; }
+  .stage-box { width: 100%; margin-bottom: 14px; }
+  .stage-label { font-size: 12px; font-weight: bold; color: #e2e8f0; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stage-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; }
+  .stage-btn { background: #1e293b; border: 1px solid #475569; color: #cbd5e1; border-radius: 8px; padding: 8px 0; font-weight: bold; font-size: 13px; cursor: pointer; }
+  .stage-btn.unlocked { border-color: #38bdf8; color: #fff; }
+  .stage-btn.selected { background: linear-gradient(135deg, #ef4444, #f59e0b); border-color: #fef08a; color: #0f172a; box-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
+  .stage-btn.locked { opacity: 0.4; cursor: not-allowed; }
+  .btn { background: linear-gradient(135deg, #ef4444, #d97706); color: #fff; border: none; padding: 13px 24px; font-size: 16px; font-weight: bold; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.45); width: 100%; max-width: 280px; margin-top: 6px; }
+  .btn:active { transform: scale(0.96); }
+  .btn-secondary { background: #334155; box-shadow: none; font-size: 14px; padding: 10px 20px; }
+  .skill-card { background: #1e293b; border: 2px solid #ef4444; border-radius: 12px; padding: 14px; margin: 7px 0; width: 100%; max-width: 310px; cursor: pointer; text-align: left; }
+  .skill-card:active { transform: scale(0.98); background: #334155; }
+  .skill-title { color: #fbbf24; font-weight: bold; font-size: 16px; }
+  .skill-desc { color: #cbd5e1; font-size: 13px; margin-top: 3px; }
+  #hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; font-weight: bold; font-size: 12px; z-index: 10; gap: 4px; }
+  .pill { background: rgba(15, 23, 42, 0.85); padding: 6px 9px; border-radius: 20px; border: 1px solid rgba(239, 68, 68, 0.5); }
+  #fever-bar-wrap { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); width: 180px; height: 8px; background: rgba(15,23,42,0.8); border-radius: 6px; overflow: hidden; border: 1px solid #475569; pointer-events: none; z-index: 10; }
+  #fever-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 0.1s; }
+  #fever-text { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: bold; color: #ef4444; text-shadow: 0 0 6px #000; pointer-events: none; z-index: 10; }
+</style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="canvas"></canvas>
+
+  <div id="hud">
+    <div class="pill" id="hud-stage" style="color:#38bdf8;">Stage 1</div>
+    <div class="pill" id="hud-wave">Wave 1/5</div>
+    <div class="pill" id="hud-hp" style="color:#4ade80;">HP: 115/115</div>
+    <div class="pill" id="hud-gold" style="color:#fbbf24;">0</div>
+  </div>
+  <div id="fever-bar-wrap"><div id="fever-bar"></div></div>
+  <div id="fever-text" class="hidden">FEVER RAMPAGE x2 SPEED!</div>
+
+  <div id="screen-start" class="screen">
+    <h1>RUINBREAKER:<br>FEVER RAMPAGE</h1>
+    <p class="subtitle">20 Stages • Dodge Fire • Unleash Fever Rampage!</p>
+    <div class="hero-grid" id="hero-grid">
+      <div class="hero-card active" onclick="selectHero(0)">
+        <div class="hero-icon">🏹</div>
+        <div class="hero-name">Crimson Archer</div>
+        <div class="hero-role">Rapid Fire</div>
+      </div>
+      <div class="hero-card" onclick="selectHero(1)">
+        <div class="hero-icon">🔥</div>
+        <div class="hero-name">Hellfire Mage</div>
+        <div class="hero-role">Massive AoE</div>
+      </div>
+      <div class="hero-card" onclick="selectHero(2)">
+        <div class="hero-icon">⚔️</div>
+        <div class="hero-name">Ruin Breaker</div>
+        <div class="hero-role">Brutal Tank</div>
+      </div>
+    </div>
+
+    <div class="stage-box">
+      <div class="stage-label" id="stage-zone-name">Select Stage (1 - 20)</div>
+      <div class="stage-grid" id="stage-grid"></div>
+    </div>
+
+    <button class="btn" id="btn-play" onclick="startGame()">ENTER STAGE 1</button>
+  </div>
+
+  <div id="screen-skill" class="screen hidden">
+    <h1>RAMPAGE UPGRADE!</h1>
+    <p class="subtitle">Choose a Brutal Blessing:</p>
+    <div id="skill-list"></div>
+  </div>
+
+  <div id="screen-end" class="screen hidden">
+    <h1 id="end-title">STAGE DESTROYED!</h1>
+    <p class="subtitle" id="end-stats"></p>
+    <button class="btn" id="btn-next" onclick="nextStage()">NEXT STAGE</button>
+    <button class="btn btn-secondary" onclick="showStart()">STAGE SELECT</button>
+  </div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  W = canvas.width = r.width;
+  H = canvas.height = r.height;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const HEROES = [
+  { name: 'Crimson Archer', color: '#38bdf8', projColor: '#fde047', hp: 115, speed: 235, dmg: 25, rate: 0.38, splash: 0 },
+  { name: 'Hellfire Mage', color: '#c084fc', projColor: '#e879f9', hp: 100, speed: 210, dmg: 38, rate: 0.56, splash: 44 },
+  { name: 'Ruin Breaker', color: '#fbbf24', projColor: '#fef08a', hp: 170, speed: 200, dmg: 32, rate: 0.46, splash: 22 }
+];
+
+const BIOMES = [
+  { name: 'Shattered Bastion', bg: '#1e293b', feverBg: '#2a1215' },
+  { name: 'Blood Woods', bg: '#14261c', feverBg: '#271418' },
+  { name: 'Frost Ruins', bg: '#17253b', feverBg: '#2a1525' },
+  { name: 'Infernal Forge', bg: '#291714', feverBg: '#3b1010' },
+  { name: 'Abyssal Throne', bg: '#1f122b', feverBg: '#330d1a' }
+];
+
+const SKILLS = [
+  { name: 'Multishot', desc: '+1 Extra Projectile per volley', apply: p => p.multi++ },
+  { name: 'Fever Frenzy', desc: '+28% Attack Speed', apply: p => p.rate *= 0.72 },
+  { name: 'Brutal Force', desc: '+35% Attack Damage', apply: p => p.dmg = Math.round(p.dmg * 1.35) },
+  { name: 'Hellfire Blast', desc: '+32 Area Splash Radius', apply: p => p.splash += 32 },
+  { name: 'Blood Leech', desc: 'Heal 50% HP & +30 Max HP', apply: p => { p.maxHp += 30; p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.5); } }
+];
+
+let selectedHeroIdx = 0;
+let selectedStage = 1;
+let maxUnlockedStage = parseInt(localStorage.getItem('ruinbreaker_max_stage') || '1', 10);
+let state = 'START';
+let wave = 1, maxWaves = 5, gold = 0, xp = 0, nextXp = 50;
+let fever = 0, feverActive = false, shake = 0;
+let player, enemies, bullets, eBullets, particles, joy;
+
+function getBiome(stage) {
+  return BIOMES[Math.min(BIOMES.length - 1, Math.floor((stage - 1) / 4))];
+}
+
+function renderStageGrid() {
+  const grid = document.getElementById('stage-grid');
+  grid.innerHTML = '';
+  for (let s = 1; s <= 20; s++) {
+    const btn = document.createElement('button');
+    const unlocked = s <= maxUnlockedStage;
+    btn.className = 'stage-btn ' + (unlocked ? 'unlocked ' : 'locked ') + (s === selectedStage ? 'selected' : '');
+    btn.textContent = unlocked ? s : '🔒';
+    if (unlocked) {
+      btn.onclick = () => {
+        selectedStage = s;
+        renderStageGrid();
+      };
+    }
+    grid.appendChild(btn);
+  }
+  const b = getBiome(selectedStage);
+  document.getElementById('stage-zone-name').textContent = `Stage ${selectedStage}/20 • ${b.name}`;
+  document.getElementById('btn-play').textContent = `ENTER STAGE ${selectedStage}`;
+}
+
+function selectHero(idx) {
+  selectedHeroIdx = idx;
+  document.querySelectorAll('.hero-card').forEach((c, i) => c.classList.toggle('active', i === idx));
+}
+
+function showStart() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  renderStageGrid();
+  document.getElementById('screen-start').classList.remove('hidden');
+  state = 'START';
+}
+
+function nextStage() {
+  if (selectedStage < 20) selectedStage++;
+  startGame();
+}
+
+function startGame() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  const h = HEROES[selectedHeroIdx];
+  wave = 1;
+  maxWaves = 4 + Math.floor((selectedStage - 1) / 5);
