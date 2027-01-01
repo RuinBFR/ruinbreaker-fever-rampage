@@ -15,9 +15,9 @@ window.castUlt = function(id) {
   if (mode !== 'PLAY' || ult[id] < 100) return;
   ult[id] = 0;
   if (window.SFX) SFX.fever();
-  if (id === 0) { // Meteor Rain: heavy AoE blast on all enemies
+  if (id === 0) {
     ens.forEach(e => { e.hp -= pl.dmg * 4; fx.push({ x: e.x, y: e.y, r: 45, c: '#f97316', l: 0.45 }); });
-  } else { // Divine Wrath: full heal + massive lightning wave + instant fever
+  } else {
     pl.hp = Math.min(pl.mhp, pl.hp + pl.mhp * 0.45);
     fev = 100; fon = true;
     ens.forEach(e => { e.hp -= pl.dmg * 2.5; fx.push({ x: e.x, y: e.y, r: 35, c: '#38bdf8', l: 0.4 }); });
