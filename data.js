@@ -61,7 +61,17 @@ window.chStg = d => {
 };
 
 function buildLevels() {
+function buildLevels() {
   updateHeroCard();
+  if (!document.getElementById('lbl-sub')) {
+    const oldG = document.getElementById('g-lvl'); if (oldG) oldG.remove();
+    const oldL = document.getElementById('lbl-z'); if (oldL) oldL.remove();
+    const nav = document.createElement('div');
+    nav.style.cssText = 'display:flex;align-items:center;justify-content:space-between;width:100%;background:#1e293b;border:1px solid #ef4444;border-radius:10px;padding:6px 10px;margin:6px 0 10px';
+    nav.innerHTML = '<button id="s-prev" onclick="chStg(-1)" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-weight:bold;font-size:16px">◀</button><div><div id="lbl-z" style="font-size:12px;font-weight:bold;color:#fbbf24"></div><div id="lbl-sub" style="font-size:10px;color:#94a3b8"></div></div><button id="s-next" onclick="chStg(1)" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-weight:bold;font-size:16px">▶</button>';
+    const btnGo = document.getElementById('btn-go');
+    btnGo.parentNode.insertBefore(nav, btnGo);
+  }
   const zi = Math.min(7, Math.floor((stg - 1) / 9));
   const tier = stg <= 15 ? 'Hard' : (stg <= 35 ? 'Brutal' : (stg <= 55 ? 'Nightmare' : 'Hell'));
   document.getElementById('lbl-z').textContent = 'Stage ' + stg + ' / 72 (Max: ' + maxS + ')';
