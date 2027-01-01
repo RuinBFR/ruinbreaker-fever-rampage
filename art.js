@@ -14,6 +14,26 @@ function drawHero(p, t) {
   ctx.restore();
 }
 
+function drawPet(pt, t) {
+  if (!pt) return;
+  const b = Math.sin(t * 10) * 3;
+  ctx.save(); ctx.translate(pt.x, pt.y);
+  if (pt.t === 0) {
+    const flap = Math.sin(t * 14) * 8;
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.moveTo(0, b); ctx.lineTo(-18, -8 + flap); ctx.lineTo(-8, 6 + b); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, b); ctx.lineTo(18, -8 + flap); ctx.lineTo(8, 6 + b); ctx.fill();
+    ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(0, b, 9, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, -7 + b, 5, 0, 6.28); ctx.fill();
+  } else {
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 10, 12, 5, 0, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(0, b, 11, 8, 0, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(-7, -3 + b, 3, 6); ctx.fillRect(4, -3 + b, 3, 6);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(-4, -5 + b, 3, 2); ctx.fillRect(2, -5 + b, 3, 2);
+  }
+  ctx.restore();
+}
+
 function drawEnemy(e, t) {
   const b = Math.sin(t * 7 + e.x) * 2;
   ctx.save(); ctx.translate(e.x, e.y);
@@ -44,32 +64,25 @@ function drawEnemy(e, t) {
 
 function drawFortress(t) {
   const z = Math.min(4, Math.floor((stg - 1) / 4));
-  // 1. Stone / Theme Tiles
-  ctx.strokeStyle = z === 2 ? 'rgba(186,230,253,0.1)' : (z === 3 ? 'rgba(251,146,60,0.12)' : 'rgba(255,255,255,0.06)');
-  ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 44) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  for (let y = 0; y < H; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-
-  // 2. Biome Side Borders & Props
-  if (z === 0) { // Shattered Bastion: side walls + torches
-    ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, 14, H); ctx.fillRect(W - 14, 0, 14, H);
-    [140, 320, 500].forEach(y => { if (y < H - 90) { ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(14, y, 5 + Math.sin(t * 12 + y), 0, 6.28); ctx.fill(); ctx.beginPath(); ctx.arc(W - 14, y, 5 + Math.cos(t * 12 + y), 0, 6.28); ctx.fill(); } });
-  } else if (z === 1) { // Blood Woods: dark trees
-    ctx.fillStyle = '#064e3b';
-    for (let y = 50; y < H - 80; y += 85) { ctx.beginPath(); ctx.arc(8, y, 22, 0, 6.28); ctx.fill(); ctx.beginPath(); ctx.arc(W - 8, y + 35, 22, 0, 6.28); ctx.fill(); }
-  } else if (z === 2) { // Frost Ruins: ice crystals
-    ctx.fillStyle = '#38bdf8';
-    for (let y = 70; y < H - 90; y += 110) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(18, y + 12); ctx.lineTo(0, y + 24); ctx.fill(); ctx.beginPath(); ctx.moveTo(W, y + 40); ctx.lineTo(W - 18, y + 52); ctx.lineTo(W, y + 64); ctx.fill(); }
-  } else if (z === 3) { // Infernal Forge: lava rivers on sides
-    ctx.fillStyle = '#ea580c'; ctx.fillRect(0, 0, 16, H); ctx.fillRect(W - 16, 0, 16, H);
-    ctx.fillStyle = '#facc15'; ctx.fillRect(4, 0, 6, H); ctx.fillRect(W - 10, 0, 6, H);
-  } else { // Abyssal Throne: magic ritual circle in center
-    ctx.strokeStyle = 'rgba(192,132,252,0.22)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(W / 2, H * 0.42, 85, 0, 6.28); ctx.stroke();
-    ctx.beginPath(); ctx.arc(W / 2, H * 0.42, 55, 0, 6.28); ctx.stroke();
+  if (z === 0) {
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    for (let i = 0; i < 6; i++) { const cx = ((i * 95 + t * 18) % (W + 80)) - 40; ctx.beginPath(); ctx.arc(cx, 120 + i * 75, 34, 0, 6.28); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(253,224,71,0.15)'; ctx.strokeRect(24, 55, W - 48, H - 150);
+  } else if (z === 1) {
+    for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? '#2dd4bf' : '#a3e635'; ctx.beginPath(); ctx.arc((i * 67) % W, (i * 113 + Math.sin(t + i) * 15) % (H - 90), 4, 0, 6.28); ctx.fill(); }
+  } else if (z === 2) {
+    ctx.strokeStyle = 'rgba(56,189,248,0.22)';
+    for (let i = 0; i < 10; i++) { const by = H - 90 - ((t * 35 + i * 65) % (H - 120)); ctx.beginPath(); ctx.arc(30 + (i * 41) % (W - 60), by, 5, 0, 6.28); ctx.stroke(); }
+  } else if (z === 3) {
+    ctx.fillStyle = 'rgba(251,191,36,0.12)';
+    ctx.beginPath(); ctx.moveTo(W * 0.2, 220); ctx.lineTo(W * 0.38, 120); ctx.lineTo(W * 0.56, 220); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(W * 0.55, 260); ctx.lineTo(W * 0.72, 165); ctx.lineTo(W * 0.88, 260); ctx.fill();
+  } else {
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 20; i++) ctx.fillRect((i * 73) % W, (i * 97) % (H - 90), 2, 2);
+    ctx.strokeStyle = 'rgba(217,70,239,0.28)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(W / 2, H * 0.38, 65 + Math.sin(t * 4) * 8, 0, 6.28); ctx.stroke();
   }
-
-  // 3. Bottom Fortress Wall, Cannons & Sacred Golden Tower (raised so visible above browser bar)
   const fy = H - 85;
   ctx.fillStyle = '#475569'; ctx.fillRect(0, fy, W, 85);
   ctx.fillStyle = '#1e293b'; for (let x = 8; x < W; x += 28) ctx.fillRect(x, fy - 5, 16, 8);
