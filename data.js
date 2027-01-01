@@ -19,7 +19,7 @@ const SKS = [
 ];
 
 let hi = 0, pi = 0, stg = 1, maxS = 1, mode = 'MENU';
-let save = { gold: 0, lv:, xp: [0, 0, 0] };
+let save = { gold: 0, lv: new Array(1, 1, 1), xp: new Array(0, 0, 0) };
 try {
   maxS = parseInt(localStorage.getItem('rb20') || '1', 10) || 1;
   const s = JSON.parse(localStorage.getItem('rb_save'));
@@ -28,15 +28,16 @@ try {
 
 function persist() { try { localStorage.setItem('rb_save', JSON.stringify(save)); localStorage.setItem('rb20', String(maxS)); } catch (e) {} }
 
-let wv = 1, maxW = 5, gd = 0, xp = 0, nxp = 45, fev = 0, fon = false, ult =, fx = [];
+let wv = 1, maxW = 5, gd = 0, xp = 0, nxp = 45, fev = 0, fon = false, ult = new Array(0, 0), fx = [];
 let pl = null, pet = null, ens = [], bls = [], ebls = [], joy = { on: false, sx: 0, sy: 0, dx: 0, dy: 0 };
 
 function heroMult(idx) { return 1 + (save.lv[idx] - 1) * 0.15; }
 function rankName(lv) { return lv >= 15 ? 'Mythic' : (lv >= 10 ? 'Legend' : (lv >= 5 ? 'Elite' : 'Novice')); }
 
 function updateHeroCard() {
-  document.getElementById('m-gold').textContent = 'Bank Gold: ' + save.gold;
-  [0, 1, 2].forEach(k => document.getElementById('hl' + k).textContent = 'Lv.' + save.lv[k]);
+  const mg = document.getElementById('m-gold'); if (!mg) return;
+  mg.textContent = 'Bank Gold: ' + save.gold;
+  [0, 1, 2].forEach(k => { const el = document.getElementById('hl' + k); if (el) el.textContent = 'Lv.' + save.lv[k]; });
   const lv = save.lv[hi], curXp = save.xp[hi], reqXp = lv * 100, mult = heroMult(hi), base = HS[hi];
   document.getElementById('h-title').textContent = base.n + ' Lv.' + lv + ' (' + rankName(lv) + ')';
   document.getElementById('h-xptxt').textContent = 'EXP: ' + curXp + '/' + reqXp;
@@ -79,7 +80,7 @@ window.play = () => {
   document.getElementById('v-end').classList.add('off');
   document.getElementById('ults').classList.remove('off');
   const h = HS[hi], mult = heroMult(hi);
-  wv = 1; maxW = 4 + Math.floor((stg - 1) / 5); gd = 0; xp = 0; nxp = 45; fev = 0; fon = false; ult =; fx = [];
+  wv = 1; maxW = 4 + Math.floor((stg - 1) / 5); gd = 0; xp = 0; nxp = 45; fev = 0; fon = false; ult = new Array(0, 0); fx = [];
   pl = { x: W / 2, y: H * 0.72, r: 16, col: h.col, pc: h.pc, hp: Math.round(h.hp * mult), mhp: Math.round(h.hp * mult), spd: h.spd, dmg: Math.round(h.dmg * mult), rt: h.rt, sp: h.sp, cd: 0, m: 1 };
   pet = { x: W / 2 - 28, y: H * 0.72, t: pi, cd: 0, rt: pi === 0 ? 0.95 : 0.75, dmg: Math.round(h.dmg * mult * 0.65) };
   ens = []; bls = []; ebls = []; joy = { on: false, sx: 0, sy: 0, dx: 0, dy: 0 };
