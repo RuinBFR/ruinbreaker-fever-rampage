@@ -19,11 +19,10 @@ h1{font-size:21px;color:#f59e0b;margin-bottom:2px}
 .upg-box{background:#1e293b;border:1px solid #475569;border-radius:10px;padding:7px;width:100%;margin-bottom:8px}
 .xp-bg{width:100%;height:5px;background:#0f172a;border-radius:4px;overflow:hidden;margin:4px 0}
 .xp-fill{height:100%;width:0%;background:#38bdf8}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%;margin:5px 0 8px}
-.lvl{background:#1e293b;border:1px solid #475569;color:#fff;border-radius:6px;padding:5px 0;font-weight:bold;font-size:11px}
-.lvl.cur{background:#ef4444;border-color:#fde047}
-.lvl.lk{opacity:.35}
-.btn{background:#ef4444;color:#fff;border:none;padding:11px;font-size:15px;font-weight:bold;border-radius:10px;width:100%;max-width:270px;margin-top:4px}
+.stg-nav{display:flex;align-items:center;justify-content:space-between;width:100%;background:#1e293b;border:1px solid #ef4444;border-radius:10px;padding:6px 10px;margin:6px 0 10px}
+.nbtn{background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-weight:bold;font-size:16px}
+.nbtn:disabled{opacity:.3}
+.btn{background:#ef4444;color:#fff;border:none;padding:12px;font-size:15px;font-weight:bold;border-radius:10px;width:100%;max-width:270px;margin-top:4px}
 .btn-u{background:#d97706;padding:7px;font-size:12px;margin-top:3px}
 .sk{background:#1e293b;border:2px solid #ef4444;border-radius:10px;padding:11px;margin:4px 0;width:100%;max-width:290px;text-align:left}
 #hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-size:11px;font-weight:bold;z-index:5}
@@ -39,7 +38,7 @@ h1{font-size:21px;color:#f59e0b;margin-bottom:2px}
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="hud">
-    <div class="tag" id="t-stg">Stage 1</div>
+    <div class="tag" id="t-stg">Stage 1/72</div>
     <div class="tag" id="t-wv">W 1/5</div>
     <div class="tag" id="t-hp" style="color:#4ade80">HP 115</div>
     <div class="tag" id="t-gd" style="color:#fbbf24">0</div>
@@ -75,8 +74,15 @@ h1{font-size:21px;color:#f59e0b;margin-bottom:2px}
       <button class="btn btn-u" id="btn-upg" onclick="upgradeHero()">TRAIN & UPGRADE (100 Gold)</button>
     </div>
 
-    <div id="lbl-z" style="font-size:11px;font-weight:bold">Stage 1/20</div>
-    <div class="grid" id="g-lvl"></div>
+    <div class="stg-nav">
+      <button class="nbtn" id="s-prev" onclick="chStg(-1)">◀</button>
+      <div>
+        <div id="lbl-z" style="font-size:12px;font-weight:bold;color:#fbbf24">Stage 1 / 72</div>
+        <div id="lbl-sub" style="font-size:10px;color:#94a3b8">Celestial Sky Islands • Hard</div>
+      </div>
+      <button class="nbtn" id="s-next" onclick="chStg(1)">▶</button>
+    </div>
+
     <button class="btn" id="btn-go" onclick="play()">ENTER STAGE 1</button>
   </div>
 
@@ -92,7 +98,6 @@ h1{font-size:21px;color:#f59e0b;margin-bottom:2px}
     <button class="btn" style="background:#334155" onclick="home()">HERO & STAGES</button>
   </div>
 </div>
-<script>window.onerror = function(msg, url, line) { alert("Erreur dans " + url.split('/').pop() + " ligne " + line + " : " + msg); };</script>
 <script src="audio.js"></script>
 <script src="data.js"></script>
 <script src="art.js"></script>
