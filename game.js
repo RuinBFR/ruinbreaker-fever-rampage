@@ -1,7 +1,9 @@
-let obs=new Array(),haz=new Array(),coins=new Array(),towerHp=100,hazCd=2.5,combo=0,cTimer=0,shk=0,paused=false;
+const LEG_SKS=new Array({n:'👑 SOLAR NOVA',d:'+2 Shots & Explosive Fire Arrows',fn:p=>{p.m+=2;p.sp+=45;}},{n:'👑 GODSLAYER AURA',d:'Permanent Fever Speed & +50% Max HP',fn:p=>{p.rt*=.62;p.mhp=Math.round(p.mhp*1.5);p.hp=p.mhp;}});
+const PET_LEG=new Array({n:'🐉 ELDER INFERNO DRAGON',d:'Dragon shoots 3 giant fireballs & +100% ATK',fn:()=>{if(pet){pet.leg=true;pet.dmg*=2;pet.rt*=.7;}}},{n:'🐅 PHANTOM WHITE TIGER',d:'Tiger unleashes 3 rapid claws & heals on hit',fn:()=>{if(pet){pet.leg=true;pet.dmg=Math.round(pet.dmg*1.7);pet.rt*=.55;}}});
+let legPicked=false,obs=new Array(),haz=new Array(),coins=new Array(),towerHp=100,hazCd=2.5,combo=0,cTimer=0,shk=0,paused=false;
 
 function initStageLayout(){
-  obs=new Array();haz=new Array();coins=new Array();towerHp=100;hazCd=2;combo=0;cTimer=0;shk=0;paused=false;
+  legPicked=false;obs=new Array();haz=new Array();coins=new Array();towerHp=100;hazCd=2;combo=0;cTimer=0;shk=0;paused=false;
   const m=stg%4;
   if(m===1)obs.push({x:W*.28,y:H*.42,w:38,h:24},{x:W*.72,y:H*.42,w:38,h:24});
   else if(m===2){obs.push({x:W*.5,y:H*.38,w:46,h:26});ens.push({x:W*.25,y:H*.32,r:16,hp:80*stg,mhp:80*stg,spd:0,t:'CHEST',cd:99},{x:W*.75,y:H*.32,r:16,hp:80*stg,mhp:80*stg,spd:0,t:'CHEST',cd:99});}
