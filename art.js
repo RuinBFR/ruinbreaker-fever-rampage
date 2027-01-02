@@ -115,7 +115,6 @@ function drawFortress(t){
   ctx.fillStyle='#fde047';ctx.beginPath();ctx.moveTo(W/2-28,fy-10);ctx.lineTo(W/2,fy-36);ctx.lineTo(W/2+28,fy-10);ctx.fill();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(W/2,fy+8,8+Math.sin(t*6)*2,0,6.28);ctx.fill();
 }
-
 function renderAll(t,dt){
   drawFortress(t);
   if(pl){
