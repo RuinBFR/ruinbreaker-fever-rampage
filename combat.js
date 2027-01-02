@@ -50,3 +50,14 @@ function updateCombat(dt,t){
     }
   });
 }
+function bindControls(){
+  const s=(x,y)=>{if(mode==='PLAY'&&!paused)joy={on:true,sx:x,sy:y,dx:0,dy:0};};
+  const m=(x,y)=>{if(!joy.on)return;const vx=x-joy.sx,vy=y-joy.sy,d=Math.hypot(vx,vy);if(d>5){const cl=Math.min(d,42);joy.dx=(vx/d)*(cl/42);joy.dy=(vy/d)*(cl/42);}else{joy.dx=0;joy.dy=0;}};
+  const e=()=>{joy.on=false;joy.dx=0;joy.dy=0;};
+  cv.addEventListener('touchstart',v=>{const t=v.touches[0],r=cv.getBoundingClientRect();s(t.clientX-r.left,t.clientY-r.top);});
+  cv.addEventListener('touchmove',v=>{v.preventDefault();const t=v.touches[0],r=cv.getBoundingClientRect();m(t.clientX-r.left,t.clientY-r.top);},{passive:false});
+  cv.addEventListener('touchend',e);
+  cv.addEventListener('mousedown',v=>{const r=cv.getBoundingClientRect();s(v.clientX-r.left,v.clientY-r.top);});
+  window.addEventListener('mousemove',v=>{const r=cv.getBoundingClientRect();m(v.clientX-r.left,v.clientY-r.top);});
+  window.addEventListener('mouseup',e);
+}
