@@ -3,7 +3,7 @@ const PET_LEG=new Array({n:'🐉 ELDER INFERNO DRAGON',d:'Dragon shoots 3 giant 
 let legPicked=false,obs=new Array(),haz=new Array(),coins=new Array(),towerHp=100,hazCd=2.5,combo=0,cTimer=0,shk=0,paused=false;
 
 function initStageLayout(){
-  window.legPicked=false;;obs=new Array();haz=new Array();coins=new Array();towerHp=100;hazCd=2;combo=0;cTimer=0;shk=0;paused=false;
+  window!legPicked=false;;obs=new Array();haz=new Array();coins=new Array();towerHp=100;hazCd=2;combo=0;cTimer=0;shk=0;paused=false;
   const m=stg%4;
   if(m===1)obs.push({x:W*.28,y:H*.42,w:38,h:24},{x:W*.72,y:H*.42,w:38,h:24});
   else if(m===2){obs.push({x:W*.5,y:H*.38,w:46,h:26});ens.push({x:W*.25,y:H*.32,r:16,hp:80*stg,mhp:80*stg,spd:0,t:'CHEST',cd:99},{x:W*.75,y:H*.32,r:16,hp:80*stg,mhp:80*stg,spd:0,t:'CHEST',cd:99});}
