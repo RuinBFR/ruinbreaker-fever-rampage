@@ -10,7 +10,16 @@ function renderAll(t,dt){
     for(let i=fx.length-1;i>=0;i--){
       const f=fx[i];f.l-=dt;
       if(f.l<=0){fx.splice(i,1);continue;}
-      ctx.strokeStyle=f.c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1.2-f.l),0,6.28);ctx.stroke();
+      if(f.txt){
+        f.y-=38*dt;
+        ctx.save();ctx.globalAlpha=Math.min(1,f.l*2);
+        ctx.font=f.crit?'bold 17px sans-serif':'bold 12px sans-serif';
+        ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(f.txt,f.x+1,f.y+1);
+        ctx.fillStyle=f.c;ctx.fillText(f.txt,f.x,f.y);
+        ctx.restore();
+      }else{
+        ctx.strokeStyle=f.c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1.2-f.l),0,6.28);ctx.stroke();
+      }
     }
     if(joy.on){
       ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(joy.sx,joy.sy,42,0,6.28);ctx.stroke();
