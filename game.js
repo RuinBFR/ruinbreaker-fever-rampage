@@ -3,7 +3,7 @@ const PET_LEG=new Array({n:'🐉 ELDER INFERNO DRAGON',d:'Dragon shoots 3 giant 
 let legPicked=false,obs=new Array(),haz=new Array(),coins=new Array(),towerHp=100,hazCd=2.5,combo=0,cTimer=0,shk=0,paused=false;
 
 function initStageLayout(){
-  legPicked=false;obs=new Array();haz=new Array();coins=new Array();towerHp=100;hazCd=2;combo=0;cTimer=0;shk=0;paused=false;
+  window.legPicked=false;;obs=new Array();haz=new Array();coins=new Array();towerHp=100;hazCd=2;combo=0;cTimer=0;shk=0;paused=false;
   const m=stg%4;
   if(m===1)obs.push({x:W*.28,y:H*.42,w:38,h:24},{x:W*.72,y:H*.42,w:38,h:24});
   else if(m===2){obs.push({x:W*.5,y:H*.38,w:46,h:26});ens.push({x:W*.25,y:H*.32,r:16,hp:80*stg,mhp:80*stg,spd:0,t:'CHEST',cd:99},{x:W*.75,y:H*.32,r:16,hp:80*stg,mhp:80*stg,spd:0,t:'CHEST',cd:99});}
@@ -38,8 +38,10 @@ window.castUlt=function(id){
 
 function skillUp(){
   if(window.SFX)SFX.lvl();mode='SKILL';const box=document.getElementById('sk-box');box.innerHTML='';
-  const isLeg=!legPicked;if(isLeg)legPicked=true;
-  const pool=isLeg?new Array(PET_LEG[pi],LEG_SKS[0],LEG_SKS[1]):SKS;
+  const isLeg=!window.legPicked;if(isLeg)window.legPicked=true;
+  const L1=[{n:'👑 SOLAR NOVA',d:'+2 Shots & Explosive Fire Arrows',fn:p=>{p.m+=2;p.sp+=45;}},{n:'👑 GODSLAYER AURA',d:'Permanent Fever Speed & +50% Max HP',fn:p=>{p.rt*=.62;p.mhp=Math.round(p.mhp*1.5);p.hp=p.mhp;}}];
+  const L2=[{n:'🐉 ELDER INFERNO DRAGON',d:'Dragon shoots 3 giant fireballs & +100% ATK',fn:()=>{if(pet){pet.leg=true;pet.dmg*=2;pet.rt*=.7;}}},{n:'🐅 PHANTOM WHITE TIGER',d:'Tiger unleashes 3 rapid claws & heals on hit',fn:()=>{if(pet){pet.leg=true;pet.dmg=Math.round(pet.dmg*1.7);pet.rt*=.55;}}}];
+  const pool=isLeg?[L2[pi],L1[0],L1[1]]:SKS;
   pool.slice().sort(()=>.5-Math.random()).slice(0,3).forEach(s=>{
     const d=document.createElement('div');d.className='sk';
     if(isLeg){d.style.borderColor='#fbbf24';d.style.background='linear-gradient(135deg,#2b1c07,#1e293b)';}
@@ -48,6 +50,7 @@ function skillUp(){
   });
   document.getElementById('v-sk').classList.remove('off');
 }
+
 
 function finish(win){
   mode='END';paused=false;const ults=document.getElementById('ults');if(ults)ults.classList.add('off');
